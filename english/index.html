@@ -4,7 +4,7 @@
 <title>2026七上短语和范文（网页版）</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:sans-serif;background:#eef4f1;color:#1c2b26;
+body{margin:0;padding-bottom:150px;font-family:sans-serif;background:#eef4f1;color:#1c2b26;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{background:linear-gradient(135deg,#1e7a5a,#2ea37c);color:#fff;padding:16px 20px}
 header b{font-size:21px}header div{font-size:13px;opacity:.92;margin-top:3px}
@@ -33,7 +33,7 @@ h2{color:#1e7a5a;margin:2px 0 10px;font-size:19px}
 .big{flex:1;min-width:130px;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;background:#1e7a5a;color:#fff;cursor:pointer}
 .big.stop{background:#d9534f}.big.ghost{background:#e2f2ea;color:#1e7a5a}
 .tip{font-size:13px;color:#6b7d75;line-height:1.6}
-#now{position:sticky;bottom:12px;background:#1c2b26;color:#fff;border-radius:12px;padding:12px 16px;display:none;z-index:5}
+#now{position:fixed;left:12px;right:12px;bottom:76px;background:#1c2b26;color:#fff;border-radius:12px;padding:12px 16px;display:none;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #bottomnav{display:flex;background:#fff;border-top:1px solid #dde8e2;position:sticky;bottom:0}
 #bottomnav button{flex:1;border:none;background:none;padding:13px 4px;font-size:15px;font-weight:700;color:#1e7a5a;cursor:pointer}
 /* 手机横屏：左右分栏 */
@@ -104,7 +104,7 @@ function speak(text,rate,done,quiet){
  }
  if(done)done();
 }
-function stopSpeak(){reading=false;clearTimeout(readTimer);
+function stopSpeak(){reading=false;clearTimeout(readTimer);document.getElementById('now').style.display='none';
  if(curAudio){curAudio.pause();curAudio=null;}
  if(window.AndroidTTS)AndroidTTS.stop();
  document.querySelectorAll('.s.reading').forEach(s=>s.classList.remove('reading'));}
@@ -148,7 +148,7 @@ function readAll(ei,rate){
  const sents=[...document.querySelectorAll('#pass'+ei+' .s')];
  let i=0;
  const next=()=>{
-  if(!reading||i>=sents.length){reading=false;return;}
+  if(!reading||i>=sents.length){reading=false;document.getElementById('now').style.display='none';document.querySelectorAll('.s.reading').forEach(x=>x.classList.remove('reading'));return;}
   document.querySelectorAll('.s.reading').forEach(s=>s.classList.remove('reading'));
   sents[i].classList.add('reading');
   sents[i].scrollIntoView({behavior:'smooth',block:'center'});
