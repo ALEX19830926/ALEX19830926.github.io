@@ -141,7 +141,7 @@ function render(){
 function wordTap(e,el){e.stopPropagation();
  document.querySelectorAll('.w.hit').forEach(x=>x.classList.remove('hit'));
  el.classList.add('hit');
- speak(el.textContent.replace(/[^A-Za-z'-]/g,''));}
+ speak(el.textContent.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9':]+$/g,''));}
 function sentenceTap(e){const s=e.target.closest('.s');if(s)speak(s.textContent.trim());}
 function readAll(ei,rate){
  stopSpeak();reading=true;
