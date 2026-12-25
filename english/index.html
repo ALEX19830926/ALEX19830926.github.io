@@ -85,7 +85,7 @@ let cur=0,reading=false,readTimer=null;
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function showNow(t){const n=document.getElementById('now');n.style.display='block';n.textContent='🔊 '+t;}
 const SPRITES={};let stopTimer=null;
-function spriteFor(v){if(!SPRITES[v]){const a=new Audio('https://github.com/ALEX19830926/downloads/releases/download/english-web-v1/'+v+'.mp3');a.preload='auto';SPRITES[v]=a;}return SPRITES[v];}
+function spriteFor(v){if(!SPRITES[v]){const a=new Audio('https://github.com/ALEX19830926/downloads/releases/download/english-web-v2/'+v+'.mp3');a.preload='auto';SPRITES[v]=a;}return SPRITES[v];}
 function speak(text,rate,done,quiet){
  if(!quiet)showNow(text);
  const M=MANIFESTS[SET.voice]||{};const src=M[text]||M[text.toLowerCase()];
