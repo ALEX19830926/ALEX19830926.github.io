@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026七上短语和范文（网页版）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:sans-serif;background:#eef4f1;color:#1c2b26;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:linear-gradient(135deg,#1e7a5a,#2ea37c);color:#fff;padding:16px 20px}
+header b{font-size:21px}header div{font-size:13px;opacity:.92;margin-top:3px}
+.layout{display:flex;align-items:flex-start}
+#side{display:none;width:250px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid #dde8e2;padding:14px}
+#side h3{color:#1e7a5a;margin:4px 0 10px}
+.unit{border:2px solid #d7e8df;background:#f4faf7;border-radius:11px;padding:12px;margin-bottom:9px;cursor:pointer;font-weight:700}
+.unit small{display:block;font-weight:400;color:#6b7d75;margin-top:2px}
+.unit.on{border-color:#1e7a5a;background:#e2f2ea}
+main{flex:1;min-width:0;padding:14px;max-width:1100px;margin:0 auto;width:100%}
+#toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:14px}
+#toc button{border:2px solid #d7e8df;background:#fff;border-radius:11px;padding:12px 6px;font-weight:700;font-size:15px;cursor:pointer;color:#1c2b26}
+#toc button small{display:block;font-weight:400;color:#6b7d75;font-size:12px}
+#toc button.on{border-color:#1e7a5a;background:#e2f2ea}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{color:#1e7a5a;margin:2px 0 10px;font-size:19px}
+.sec{color:#145c43;font-weight:700;margin:16px 0 4px;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #eef2f0}
+.en{font-size:18px;font-weight:600}.zh{color:#6b7d75;font-size:14px;margin-top:2px}
+.spk{flex:none;width:48px;height:48px;border:none;border-radius:50%;background:#1e7a5a;color:#fff;font-size:20px;cursor:pointer}
+.pass{font-size:20px;line-height:1.85;max-width:42em}
+.pass .w{cursor:pointer;border-radius:5px;padding:1px 2px}
+.pass .w.hit{background:#ffe9a8}
+.pass .s.reading{background:#fff3c4;border-radius:6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.big{flex:1;min-width:130px;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;background:#1e7a5a;color:#fff;cursor:pointer}
+.big.stop{background:#d9534f}.big.ghost{background:#e2f2ea;color:#1e7a5a}
+.tip{font-size:13px;color:#6b7d75;line-height:1.6}
+#now{position:sticky;bottom:12px;background:#1c2b26;color:#fff;border-radius:12px;padding:12px 16px;display:none;z-index:5}
+#bottomnav{display:flex;background:#fff;border-top:1px solid #dde8e2;position:sticky;bottom:0}
+#bottomnav button{flex:1;border:none;background:none;padding:13px 4px;font-size:15px;font-weight:700;color:#1e7a5a;cursor:pointer}
+/* 手机横屏：左右分栏 */
+@media (orientation:landscape) and (max-width:899px){
+ #side{display:block;width:200px}#toc{display:none}#bottomnav{display:none}
+ header{padding:10px 20px}header b{font-size:18px}
+ .pass{font-size:19px}
+}
+/* 平板竖屏 */
+@media (min-width:600px) and (orientation:portrait){
+ #side{display:block;width:230px}#toc{display:none}#bottomnav{display:none}
+ .en{font-size:20px}.pass{font-size:22px;line-height:1.95}h2{font-size:22px}
+}
+/* 平板横屏：目录+短语/课文双栏 */
+@media (min-width:900px){
+ #side{display:block;width:260px}#toc{display:none}#bottomnav{display:none}
+ .en{font-size:20px}.pass{font-size:22px;line-height:1.95}h2{font-size:22px}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
+
+header{position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.settings{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.settings .srow{display:flex;align-items:center;gap:6px}
+.settings .slab{font-size:12px;opacity:.92}
+.chip{border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:#fff;color:#145c43;border-color:#fff;font-weight:800}
+#side{top:118px;height:calc(100vh - 118px)}
+@media (orientation:landscape) and (max-width:899px){#side{top:104px;height:calc(100vh - 104px)}}
+</style></head><body>
+<header><b>📖 英语朗读</b><div>女声朗读 · 点单词听读音 · 点 🔊 读短语和句子</div><div class="settings" id="settings"></div></header>
+<div class="layout">
+<nav id="side"><h3>目录</h3><div id="sidelist"></div></nav>
+<main>
+<div id="toc"></div>
+<div id="lesson"></div>
+<div id="now"></div>
+<p class="tip">使用说明：点目录选单元；点短语/句子右边的 🔊 听读音；课文里点任意单词读单词，双击句子读整句；「朗读全文」女声逐句连读并高亮，另有慢速版。</p>
+</main></div>
+<nav id="bottomnav">
+<button onclick="go('toc')">目录</button><button onclick="go('phrases')">短语</button>
+<button onclick="go('sentences')">句型</button><button onclick="go('essays')">范文</button>
+</nav>
+<script src="data.js"></script>
+<script src="manifests.js"></script>
+<script src="sprite-index.js"></script>
+<script>let curAudio=null;</script>
+<script>
+let cur=0,reading=false,readTimer=null;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function showNow(t){const n=document.getElementById('now');n.style.display='block';n.textContent='🔊 '+t;}
+const SPRITES={};let stopTimer=null;
+function spriteFor(v){if(!SPRITES[v]){const a=new Audio('https://github.com/ALEX19830926/downloads/releases/download/english-web-v1/'+v+'.mp3');a.preload='auto';SPRITES[v]=a;}return SPRITES[v];}
+function speak(text,rate,done,quiet){
+ if(!quiet)showNow(text);
+ const M=MANIFESTS[SET.voice]||{};const src=M[text]||M[text.toLowerCase()];
+ if(curAudio){curAudio.pause();}
+ clearTimeout(stopTimer);
+ if(src){
+  const file=src.split('/').pop();const seg=(SPRITE_INDEX[SET.voice]||{})[file];
+  const a=spriteFor(SET.voice);curAudio=a;
+  const r=rate?rate:SET.rate;a.playbackRate=r;
+  if(seg){
+   const start=()=>{a.currentTime=seg[0]+0.02;a.play();
+    stopTimer=setTimeout(()=>{a.pause();if(done)done();},(seg[1]/r)*1000+120);};
+   if(a.readyState>=1)start();else{a.addEventListener('loadedmetadata',start,{once:true});a.load();}
+  } else if(done)done();
+  return;
+ }
+ if(done)done();
+}
+function stopSpeak(){reading=false;clearTimeout(readTimer);
+ if(curAudio){curAudio.pause();curAudio=null;}
+ if(window.AndroidTTS)AndroidTTS.stop();
+ document.querySelectorAll('.s.reading').forEach(s=>s.classList.remove('reading'));}
+function go(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'});}
+function pick(i){cur=i;stopSpeak();render();window.scrollTo(0,0);}
+function render(){
+ const list=DATA.map((d,i)=>'<div class="unit '+(i===cur?'on':'')+'" onclick="pick('+i+')">'+d.unit+'<small>'+d.title+'</small></div>').join('');
+ document.getElementById('sidelist').innerHTML=list;
+ document.getElementById('toc').innerHTML=DATA.map((d,i)=>'<button class="'+(i===cur?'on':'')+'" onclick="pick('+i+')">'+d.unit.replace('Starter ','S')+'<small>'+d.title+'</small></button>').join('');
+ const d=DATA[cur];
+ const rows=a=>a.map(x=>'<div class="row"><div><div class="en">'+esc(x[0])+'</div><div class="zh">'+esc(x[1])+'</div></div><button class="spk" onclick="speak(this.dataset.t)" data-t="'+esc(x[0]).replace(/"/g,'&quot;')+'">🔊</button></div>').join('');
+ let left='<div class="card" id="phrases"><h2>'+d.unit+' · '+d.title+'</h2>';
+ d.sections.forEach(s=>{if(s.name)left+='<div class="sec">'+esc(s.name)+'</div>';
+  left+='<div class="sec">重点短语</div>'+rows(s.phrases);});
+ left+='</div>';
+ let mid='<div class="card" id="sentences"><h2>重点句型</h2>';
+ let hasS=false;
+ d.sections.forEach(s=>{if(s.sentences.length){hasS=true;if(s.name)mid+='<div class="sec">'+esc(s.name)+'</div>';mid+=rows(s.sentences);}});
+ if(!hasS)mid+='<p class="tip">本单元暂无重点句型。</p>';
+ mid+='</div>';
+ let right='<div class="card" id="essays"><h2>课文范文</h2>';
+ if(!d.essays.length)right+='<p class="tip">本单元暂无范文，点左边短语和句型跟读。</p>';
+ d.essays.forEach((e,ei)=>{
+  const sents=e.text.match(/[^.!?]+[.!?]+["”]?/g)||[e.text];
+  right+='<div class="sec">'+esc(e.title)+'</div><div class="pass" id="pass'+ei+'" ondblclick="sentenceTap(event)">'+
+   sents.map(s=>'<span class="s">'+s.trim().split(/\s+/).map(w=>'<span class="w" onclick="wordTap(event,this)">'+esc(w)+'</span>').join(' ')+'</span>').join(' ')+
+   '</div><div class="btns"><button class="big" onclick="readAll('+ei+')">▶ 朗读全文</button>'+
+   '<button class="big ghost" onclick="readAll('+ei+',0.6)">🐢 慢速朗读</button>'+
+   '<button class="big stop" onclick="stopSpeak()">⏹ 停止</button></div>';
+ });
+ right+='</div>';
+ document.getElementById('lesson').innerHTML='<div class="cols"><div>'+left+mid+'</div><div>'+right+'</div></div>';
+}
+function wordTap(e,el){e.stopPropagation();
+ document.querySelectorAll('.w.hit').forEach(x=>x.classList.remove('hit'));
+ el.classList.add('hit');
+ speak(el.textContent.replace(/[^A-Za-z'-]/g,''));}
+function sentenceTap(e){const s=e.target.closest('.s');if(s)speak(s.textContent.trim());}
+function readAll(ei,rate){
+ stopSpeak();reading=true;
+ const sents=[...document.querySelectorAll('#pass'+ei+' .s')];
+ let i=0;
+ const next=()=>{
+  if(!reading||i>=sents.length){reading=false;return;}
+  document.querySelectorAll('.s.reading').forEach(s=>s.classList.remove('reading'));
+  sents[i].classList.add('reading');
+  sents[i].scrollIntoView({behavior:'smooth',block:'center'});
+  const text=sents[i].textContent.trim();
+  i++;
+  speak(text,rate||SET.rate,()=>{if(reading)next();});
+ };
+ next();
+}
+const VOICES={gb:[['gb1','女声 1'],['gb2','女声 2']],us:[['us1','女声 1'],['us2','女声 2']]};
+let SET=JSON.parse(localStorage.getItem('voiceSet')||'{"accent":"gb","voice":"gb1","rate":0.75}');
+function saveSet(){localStorage.setItem('voiceSet',JSON.stringify(SET));renderSettings();beep();}
+function setAccent(a){SET.accent=a;SET.voice=VOICES[a][0][0];saveSet();}
+function setVoice(v){SET.voice=v;saveSet();}
+function setRate(r){SET.rate=r;saveSet();}
+function renderSettings(){
+ const el=document.getElementById('settings');if(!el)return;
+ el.innerHTML=
+ '<div class="srow"><span class="slab">口音</span>'
+ +'<button class="chip'+(SET.accent==='gb'?' on':'')+'" onclick="setAccent(\'gb\')">英音</button>'
+ +'<button class="chip'+(SET.accent==='us'?' on':'')+'" onclick="setAccent(\'us\')">美音</button></div>'
+ +'<div class="srow"><span class="slab">女声</span>'
+ +VOICES[SET.accent].map(v=>'<button class="chip'+(SET.voice===v[0]?' on':'')+'" onclick="setVoice(\''+v[0]+'\')">'+v[1]+'</button>').join('')
+ +'</div>'
+ +'<div class="srow"><span class="slab">语速</span>'
+ +[[0.6,'慢速'],[0.75,'正常'],[0.95,'快速']].map(r=>'<button class="chip'+(SET.rate===r[0]?' on':'')+'" onclick="setRate('+r[0]+')">'+r[1]+'</button>').join('')
+ +'</div>';
+}
+
+let AC=null;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const t=AC.currentTime;[[1046.5,0],[1568.0,0.09]].forEach(([f,d])=>{
+ const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.22,t+d+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.32);
+ o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+0.35);});}catch(e){}}
+renderSettings();
+render();
+</script></body></html>
