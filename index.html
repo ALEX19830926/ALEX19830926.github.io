@@ -196,12 +196,12 @@
   function playNext(){
     if(!queue.length){ setSpeaking(false); return; }
     var text=queue.shift();
-    if(voice==='usm'||voice==='ukm'){
-      var puterVoice=(voice==='usm')?'Matthew':'Brian';
+    {
+      var puterVoice={usf:'Joanna',ukf:'Amy',usm:'Matthew',ukm:'Brian'}[voice];
       function fallback(){ playUrl(urlFor(text)); }
       function speakPuter(){
         try{
-          puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm')?'en-GB':'en-US',engine:'neural'})
+          puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm'||voice==='ukf')?'en-GB':'en-US',engine:'neural'})
           .then(function(a){
             if(!speaking) return;
             audio=a; a.onended=playNext; a.onerror=playNext; a.play().catch(fallback);
@@ -224,7 +224,7 @@
   speakBtn.onclick=function(){
     if(speaking){ stopSpeak(); return; }
     var text=input.value.trim(); if(!text) return;
-    queue=chunks(text,180);
+    queue=chunks(text,150);
     setSpeaking(true);
     playNext();
   };
