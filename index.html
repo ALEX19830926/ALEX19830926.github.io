@@ -193,33 +193,51 @@
     if(voice==='ukf') return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1';
     return 'https://fanyi.baidu.com/gettts?lan='+((voice==='ukm')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd=3&source=web';
   }
+  function edgeTTS(text,voiceName){
+    return new Promise(function(resolve,reject){
+      var token='6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+      var ticks=Math.floor((Date.now()/1000+11644473600)*10000000);
+      ticks=ticks-(ticks%3000000000);
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(ticks)+token)).then(function(buf){
+        var gec=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('').toUpperCase();
+        var conn=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c=='x'?r:(r&0x3|0x8)).toString(16);})).replace(/-/g,'');
+        var ws=new WebSocket('wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+token+'&Sec-MS-GEC='+gec+'&Sec-MS-GEC-Version=1-143.0.3650.75&ConnectionId='+conn);
+        ws.binaryType='arraybuffer';
+        var parts=[], done=false;
+        var timer=setTimeout(function(){ if(!done){done=true; try{ws.close();}catch(e){} reject(new Error('timeout')); } },20000);
+        ws.onopen=function(){
+          ws.send('Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+          var esc=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='"+voiceName+"'><prosody pitch='+0Hz' rate='-10%' volume='+0%'>"+esc+"</prosody></voice></speak>";
+          ws.send('X-RequestId:'+conn+'\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n'+ssml);
+        };
+        ws.onmessage=function(ev){
+          if(typeof ev.data==='string'){
+            if(ev.data.indexOf('Path:turn.end')>=0 && !done){
+              done=true; clearTimeout(timer); try{ws.close();}catch(e){}
+              if(parts.length) resolve(new Blob(parts,{type:'audio/mpeg'})); else reject(new Error('empty'));
+            }
+          } else {
+            var buf=new Uint8Array(ev.data);
+            var hlen=(buf[0]<<8)|buf[1];
+            parts.push(buf.slice(2+hlen));
+          }
+        };
+        ws.onerror=function(){ if(!done){done=true;clearTimeout(timer);reject(new Error('ws'));} };
+      }).catch(reject);
+    });
+  }
   function playNext(){
     if(!queue.length){ setSpeaking(false); return; }
     var text=queue.shift();
-    {
-      var puterVoice={usf:'Joanna',ukf:'Amy',usm:'Matthew',ukm:'Brian'}[voice];
-      function fallback(){ playUrl(urlFor(text)); }
-      function speakPuter(){
-        try{
-          puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm'||voice==='ukf')?'en-GB':'en-US',engine:'neural'})
-          .then(function(a){
-            if(!speaking) return;
-            audio=a; a.onended=playNext; a.onerror=playNext; a.play().catch(fallback);
-          }).catch(fallback);
-        }catch(e){ fallback(); }
-      }
-      if(window.puter){ speakPuter(); return; }
-      var sc=document.createElement('script'); sc.src='https://js.puter.com/v2/';
-      sc.onload=speakPuter; sc.onerror=fallback; document.head.appendChild(sc);
-      return;
-    }
-    playUrl(urlFor(text));
-  }
-  function playUrl(url){
-    audio=new Audio(url);
-    audio.onended=playNext;
-    audio.onerror=playNext;
-    audio.play().catch(playNext);
+    var edgeVoice={usf:'en-US-JennyNeural',ukf:'en-GB-SoniaNeural',usm:'en-US-GuyNeural',ukm:'en-GB-RyanNeural'}[voice];
+    edgeTTS(text,edgeVoice).then(function(blob){
+      if(!speaking) return;
+      playUrl(URL.createObjectURL(blob));
+    }).catch(function(){
+      if(!speaking) return;
+      playUrl(urlFor(text));
+    });
   }
   speakBtn.onclick=function(){
     if(speaking){ stopSpeak(); return; }
