@@ -184,6 +184,12 @@
   function markVoice(){ vbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.v===voice); }); }
   vbtns.forEach(function(b){ b.onclick=function(){ voice=b.dataset.v; try{localStorage.setItem('trVoice',voice);}catch(e){} markVoice(); }; });
   markVoice();
+  var rate='normal';
+  try{ rate=localStorage.getItem('trRate')||'normal'; }catch(e){}
+  var rbtns=document.querySelectorAll('#trRates button');
+  function markRate(){ rbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.r===rate); }); }
+  rbtns.forEach(function(b){ b.onclick=function(){ rate=b.dataset.r; try{localStorage.setItem('trRate',rate);}catch(e){} markRate(); }; });
+  markRate();
   var audio=null, speaking=false, queue=[];
   var speakBtn=document.getElementById('trSpeak');
   function setSpeaking(on){ speaking=on; speakBtn.textContent=on?'停止':'朗读'; speakBtn.classList.toggle('playing',on); }
@@ -208,7 +214,7 @@
         ws.onopen=function(){
           ws.send('Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
           var esc=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-          var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='"+voiceName+"'><prosody pitch='+0Hz' rate='-10%' volume='+0%'>"+esc+"</prosody></voice></speak>";
+          var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='"+voiceName+"'><prosody pitch='+0Hz' rate='"+({slow:'-35%',normal:'-10%',fast:'+15%'}[rate]||'-10%')+"' volume='+0%'>"+esc+"</prosody></voice></speak>";
           ws.send('X-RequestId:'+conn+'\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n'+ssml);
         };
         ws.onmessage=function(ev){
