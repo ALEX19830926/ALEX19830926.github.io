@@ -38,6 +38,7 @@
   .tr-btns { display:flex; gap:12px; margin-top:14px; }
   .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px 4px; border-radius:999px; font-size:16px; white-space:nowrap; font-weight:600; cursor:pointer; }
   .tr-btns button:active { background:#17613f; }
+  .tr-btns button.playing { background:#dc2828; }
   .tr-result { display:none; margin-top:14px; background:#e8f5ee; border-radius:12px; padding:14px; }
   .tr-result .zh { font-size:18px; color:#17613f; line-height:1.6; }
   .tr-result .hint { font-size:13px; color:#5b6b7a; margin-top:4px; }
@@ -164,18 +165,35 @@
   function markVoice(){ vbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.v===voice); }); }
   vbtns.forEach(function(b){ b.onclick=function(){ voice=b.dataset.v; try{localStorage.setItem('trVoice',voice);}catch(e){} markVoice(); }; });
   markVoice();
-  var audio=null;
-  function playUrl(url){ if(audio){audio.pause();} audio=new Audio(url); audio.play().catch(function(){}); }
-  document.getElementById('trSpeak').onclick=function(){
+  var audio=null, speaking=false;
+  var speakBtn=document.getElementById('trSpeak');
+  function setSpeaking(on){ speaking=on; speakBtn.textContent=on?'停止':'朗读'; speakBtn.classList.toggle('playing',on); }
+  function stopSpeak(){ if(audio){ try{audio.pause();audio.currentTime=0;}catch(e){} audio=null; } setSpeaking(false); }
+  function playUrl(url){
+    stopSpeak();
+    audio=new Audio(url);
+    audio.onended=function(){ setSpeaking(false); };
+    audio.onerror=function(){ setSpeaking(false); };
+    setSpeaking(true);
+    audio.play().catch(function(){ setSpeaking(false); });
+  }
+  speakBtn.onclick=function(){
+    if(speaking){ stopSpeak(); return; }
     var text=input.value.trim(); if(!text) return;
     if(voice==='usf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2'); return; }
     if(voice==='ukf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1'); return; }
     var puterVoice=(voice==='usm')?'Matthew':'Brian';
     function fallback(){ playUrl('https://fanyi.baidu.com/gettts?lan='+((voice==='ukm')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd=3&source=web'); }
+    setSpeaking(true);
     function speakPuter(){
       try{
         puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm')?'en-GB':'en-US',engine:'neural'})
-        .then(function(a){ a.play(); }).catch(fallback);
+        .then(function(a){
+          if(!speaking) return;
+          audio=a;
+          a.onended=function(){ setSpeaking(false); };
+          a.play();
+        }).catch(fallback);
       }catch(e){ fallback(); }
     }
     if(window.puter){ speakPuter(); }
