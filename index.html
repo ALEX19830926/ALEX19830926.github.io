@@ -195,7 +195,7 @@
   function markRate(){ rbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.r===rate); }); }
   rbtns.forEach(function(b){ b.onclick=function(){ rate=b.dataset.r; try{localStorage.setItem('trRate',rate);}catch(e){} markRate(); }; });
   markRate();
-  var audio=null, speaking=false, queue=[];
+  var audio=document.getElementById('trAudio'), speaking=false, queue=[];
   var speakBtn=document.getElementById('trSpeak');
   function setSpeaking(on){ speaking=on; speakBtn.textContent=on?'停止':'朗读'; speakBtn.classList.toggle('playing',on); }
   function stopSpeak(){ queue=[]; if(audio){ try{audio.pause();audio.currentTime=0;}catch(e){} audio=null; } setSpeaking(false); }
@@ -259,8 +259,7 @@
     if(speaking){ stopSpeak(); return; }
     var text=input.value.trim(); if(!text) return;
     queue=chunks(text,150);
-    if(!audio) audio=new Audio();
-    try{ audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; audio.play().catch(function(){}); }catch(e){}
+    audio.style.display='block';
     setSpeaking(true);
     playNext();
   };
