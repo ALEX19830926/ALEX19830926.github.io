@@ -31,6 +31,10 @@
   .tr-box.err .tr-back { border-color:#dc3c3c; background:#fff8f8; }
   .tr-tip { display:none; margin-top:8px; font-size:14px; color:#dc2828; }
   .tr-tip button { background:none; border:none; color:#dc2828; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; }
+
+  .tr-voices { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .tr-voices button { background:#e8f5ee; color:#17613f; border:1px solid #bfe0cf; padding:7px 14px; border-radius:999px; font-size:14px; cursor:pointer; }
+  .tr-voices button.on { background:#1d7a4f; color:#fff; border-color:#1d7a4f; font-weight:700; }
   .tr-btns { display:flex; gap:12px; margin-top:14px; }
   .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px 4px; border-radius:999px; font-size:16px; white-space:nowrap; font-weight:600; cursor:pointer; }
   .tr-btns button:active { background:#17613f; }
@@ -55,6 +59,12 @@
       <textarea class="tr-input" id="trInput" placeholder="例如：How are you today?" spellcheck="false"></textarea>
     </div>
     <div class="tr-tip" id="trTip"></div>
+    <div class="tr-voices" id="trVoices">
+      <button type="button" data-v="usf" class="on">美音女声</button>
+      <button type="button" data-v="ukf">英音女声</button>
+      <button type="button" data-v="usm">美音男声</button>
+      <button type="button" data-v="ukm">英音男声</button>
+    </div>
     <div class="tr-btns">
       <button id="trBtn" type="button">翻译</button>
       <button id="trSpeak" type="button">朗读</button>
@@ -148,16 +158,31 @@
       .catch(function(){ zh.textContent='翻译失败，请检查网络后再试'; });
     });
   };
+  var voice='usf';
+  try{ voice=localStorage.getItem('trVoice')||'usf'; }catch(e){}
+  var vbtns=document.querySelectorAll('#trVoices button');
+  function markVoice(){ vbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.v===voice); }); }
+  vbtns.forEach(function(b){ b.onclick=function(){ voice=b.dataset.v; try{localStorage.setItem('trVoice',voice);}catch(e){} markVoice(); }; });
+  markVoice();
+  var audio=null;
+  function playUrl(url){ if(audio){audio.pause();} audio=new Audio(url); audio.play().catch(function(){}); }
   document.getElementById('trSpeak').onclick=function(){
     var text=input.value.trim(); if(!text) return;
-    try{
-      speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85;
-      var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});
-      var f=vs.filter(function(v){return /female|zira|samantha|aria|jenny|google us english/i.test(v.name);})[0]||vs[0];
-      if(f) u.voice=f;
-      speechSynthesis.speak(u);
-    }catch(e){}
+    if(voice==='usf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2'); return; }
+    if(voice==='ukf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1'); return; }
+    var puterVoice=(voice==='usm')?'Matthew':'Brian';
+    function fallback(){ playUrl('https://fanyi.baidu.com/gettts?lan='+((voice==='ukm')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd=3&source=web'); }
+    function speakPuter(){
+      try{
+        puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm')?'en-GB':'en-US',engine:'neural'})
+        .then(function(a){ a.play(); }).catch(fallback);
+      }catch(e){ fallback(); }
+    }
+    if(window.puter){ speakPuter(); }
+    else{
+      var sc=document.createElement('script'); sc.src='https://js.puter.com/v2/';
+      sc.onload=speakPuter; sc.onerror=fallback; document.head.appendChild(sc);
+    }
   };
 
   var ocrTip=document.getElementById('trOcrTip');
