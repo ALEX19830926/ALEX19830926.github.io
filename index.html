@@ -33,7 +33,7 @@
   .tr-tip button { background:none; border:none; color:#dc2828; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; }
 
   .tr-voices { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .tr-voices button { background:#e8f5ee; color:#17613f; border:1px solid #bfe0cf; padding:7px 14px; border-radius:999px; font-size:14px; cursor:pointer; }
+  .tr-voices button { flex:1; background:#e8f5ee; color:#17613f; border:1px solid #bfe0cf; padding:8px 2px; border-radius:999px; font-size:14px; white-space:nowrap; cursor:pointer; }
   .tr-voices button.on { background:#1d7a4f; color:#fff; border-color:#1d7a4f; font-weight:700; }
   .tr-btns { display:flex; gap:12px; margin-top:14px; }
   .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px 4px; border-radius:999px; font-size:16px; white-space:nowrap; font-weight:600; cursor:pointer; }
@@ -146,18 +146,37 @@
   }
   input.addEventListener('input',check);
   input.addEventListener('scroll',function(){back.scrollTop=input.scrollTop;});
+  function chunks(text,max){
+    var parts=text.match(/[^.!?\n]+[.!?]?|\n+/g)||[text], out=[], cur='';
+    parts.forEach(function(part){
+      if((cur+part).length>max && cur){ out.push(cur); cur=''; }
+      while(part.length>max){ out.push(part.slice(0,max)); part=part.slice(max); }
+      cur+=part;
+    });
+    if(cur.trim()) out.push(cur);
+    return out;
+  }
   document.getElementById('trBtn').onclick=function(){
     var text=input.value.trim(); if(!text){zh.textContent='请先输入英文单词或句子';result.style.display='block';return;}
     zh.textContent='翻译中…'; result.style.display='block';
-    fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q='+encodeURIComponent(text))
-    .then(function(r){return r.json();})
-    .then(function(d){ zh.textContent=(d[0]||[]).map(function(x){return x[0];}).join('')||'翻译失败，请稍后再试'; })
-    .catch(function(){
-      fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|zh-CN')
+    var list=chunks(text,400), done=[];
+    function next(i){
+      if(i>=list.length){ zh.textContent=done.join(''); return; }
+      fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(list[i])+'&langpair=en|zh-CN')
       .then(function(r){return r.json();})
-      .then(function(d){ var t=d.responseData&&d.responseData.translatedText; zh.textContent=(t&&t.indexOf('MYMEMORY WARNING')<0)?t:'翻译失败，请检查网络后再试'; })
-      .catch(function(){ zh.textContent='翻译失败，请检查网络后再试'; });
-    });
+      .then(function(d){
+        var t=d.responseData&&d.responseData.translatedText;
+        if(!t||t.indexOf('MYMEMORY WARNING')>=0||t.indexOf('QUERY LENGTH')>=0) throw new Error('mymemory');
+        done.push(t); next(i+1);
+      })
+      .catch(function(){
+        fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q='+encodeURIComponent(list[i]))
+        .then(function(r){return r.json();})
+        .then(function(d){ done.push((d[0]||[]).map(function(x){return x[0];}).join('')); next(i+1); })
+        .catch(function(){ zh.textContent='翻译失败，请检查网络后再试'; });
+      });
+    }
+    next(0);
   };
   var voice='usf';
   try{ voice=localStorage.getItem('trVoice')||'usf'; }catch(e){}
@@ -165,42 +184,49 @@
   function markVoice(){ vbtns.forEach(function(b){ b.classList.toggle('on', b.dataset.v===voice); }); }
   vbtns.forEach(function(b){ b.onclick=function(){ voice=b.dataset.v; try{localStorage.setItem('trVoice',voice);}catch(e){} markVoice(); }; });
   markVoice();
-  var audio=null, speaking=false;
+  var audio=null, speaking=false, queue=[];
   var speakBtn=document.getElementById('trSpeak');
   function setSpeaking(on){ speaking=on; speakBtn.textContent=on?'停止':'朗读'; speakBtn.classList.toggle('playing',on); }
-  function stopSpeak(){ if(audio){ try{audio.pause();audio.currentTime=0;}catch(e){} audio=null; } setSpeaking(false); }
+  function stopSpeak(){ queue=[]; if(audio){ try{audio.pause();audio.currentTime=0;}catch(e){} audio=null; } setSpeaking(false); }
+  function urlFor(text){
+    if(voice==='usf') return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2';
+    if(voice==='ukf') return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1';
+    return 'https://fanyi.baidu.com/gettts?lan='+((voice==='ukm')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd=3&source=web';
+  }
+  function playNext(){
+    if(!queue.length){ setSpeaking(false); return; }
+    var text=queue.shift();
+    if(voice==='usm'||voice==='ukm'){
+      var puterVoice=(voice==='usm')?'Matthew':'Brian';
+      function fallback(){ playUrl(urlFor(text)); }
+      function speakPuter(){
+        try{
+          puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm')?'en-GB':'en-US',engine:'neural'})
+          .then(function(a){
+            if(!speaking) return;
+            audio=a; a.onended=playNext; a.onerror=playNext; a.play().catch(fallback);
+          }).catch(fallback);
+        }catch(e){ fallback(); }
+      }
+      if(window.puter){ speakPuter(); return; }
+      var sc=document.createElement('script'); sc.src='https://js.puter.com/v2/';
+      sc.onload=speakPuter; sc.onerror=fallback; document.head.appendChild(sc);
+      return;
+    }
+    playUrl(urlFor(text));
+  }
   function playUrl(url){
-    stopSpeak();
     audio=new Audio(url);
-    audio.onended=function(){ setSpeaking(false); };
-    audio.onerror=function(){ setSpeaking(false); };
-    setSpeaking(true);
-    audio.play().catch(function(){ setSpeaking(false); });
+    audio.onended=playNext;
+    audio.onerror=playNext;
+    audio.play().catch(playNext);
   }
   speakBtn.onclick=function(){
     if(speaking){ stopSpeak(); return; }
     var text=input.value.trim(); if(!text) return;
-    if(voice==='usf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2'); return; }
-    if(voice==='ukf'){ playUrl('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=1'); return; }
-    var puterVoice=(voice==='usm')?'Matthew':'Brian';
-    function fallback(){ playUrl('https://fanyi.baidu.com/gettts?lan='+((voice==='ukm')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd=3&source=web'); }
+    queue=chunks(text,180);
     setSpeaking(true);
-    function speakPuter(){
-      try{
-        puter.ai.txt2speech(text,{voice:puterVoice,language:(voice==='ukm')?'en-GB':'en-US',engine:'neural'})
-        .then(function(a){
-          if(!speaking) return;
-          audio=a;
-          a.onended=function(){ setSpeaking(false); };
-          a.play();
-        }).catch(fallback);
-      }catch(e){ fallback(); }
-    }
-    if(window.puter){ speakPuter(); }
-    else{
-      var sc=document.createElement('script'); sc.src='https://js.puter.com/v2/';
-      sc.onload=speakPuter; sc.onerror=fallback; document.head.appendChild(sc);
-    }
+    playNext();
   };
 
   var ocrTip=document.getElementById('trOcrTip');
