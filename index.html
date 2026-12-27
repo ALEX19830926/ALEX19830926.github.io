@@ -241,7 +241,12 @@
   function playNext(){
     if(!queue.length){ setSpeaking(false); return; }
     var text=queue.shift();
-    var edgeVoice={usf:'en-US-JennyNeural',ukf:'en-GB-SoniaNeural',usm:'en-US-GuyNeural',ukm:'en-GB-RyanNeural'}[voice];
+    if(voice==='usf'||voice==='ukf'){
+      var spd={slow:2,normal:3,fast:5}[rate]||3;
+      playUrl('https://fanyi.baidu.com/gettts?lan='+((voice==='ukf')?'uk':'en')+'&text='+encodeURIComponent(text)+'&spd='+spd+'&source=web');
+      return;
+    }
+    var edgeVoice={usm:'en-US-GuyNeural',ukm:'en-GB-RyanNeural'}[voice];
     edgeTTS(text,edgeVoice).then(function(blob){
       if(!speaking) return;
       playUrl(URL.createObjectURL(blob));
@@ -254,6 +259,8 @@
     if(speaking){ stopSpeak(); return; }
     var text=input.value.trim(); if(!text) return;
     queue=chunks(text,150);
+    if(!audio) audio=new Audio();
+    try{ audio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; audio.play().catch(function(){}); }catch(e){}
     setSpeaking(true);
     playNext();
   };
