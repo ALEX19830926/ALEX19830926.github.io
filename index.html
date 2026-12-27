@@ -19,6 +19,24 @@
   .card .desc { font-size: 13px; color: #5b6b7a; margin-top: 5px; line-height: 1.6; }
   .dl { display: inline-block; background: #1d7a4f; color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 999px; font-size: 15px; white-space: nowrap; }
   .dl:active { background: #17613f; }
+
+  .tr-card { background:#fff; border-radius:14px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:14px; }
+  .tr-label { font-size:15px; font-weight:600; margin-bottom:10px; }
+  .tr-box { position:relative; }
+  .tr-back, .tr-input { width:100%; min-height:96px; font-size:18px; line-height:1.6; padding:14px; border-radius:12px; font-family:inherit; white-space:pre-wrap; word-break:break-word; }
+  .tr-back { position:absolute; inset:0; border:2px solid #b4c3cd; background:#fafbfc; color:#1c2733; pointer-events:none; overflow:hidden; }
+  .tr-back .bad { color:#dc2828; text-decoration: underline wavy #dc2828 2px; text-underline-offset:4px; }
+  .tr-input { position:relative; border:2px solid transparent; background:transparent; color:transparent; caret-color:#1c2733; resize:vertical; outline:none; }
+  .tr-input::placeholder { color:#8a97a3; }
+  .tr-box.err .tr-back { border-color:#dc3c3c; background:#fff8f8; }
+  .tr-tip { display:none; margin-top:8px; font-size:14px; color:#dc2828; }
+  .tr-tip button { background:none; border:none; color:#dc2828; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; }
+  .tr-btns { display:flex; gap:12px; margin-top:14px; }
+  .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px; border-radius:999px; font-size:16px; font-weight:600; cursor:pointer; }
+  .tr-btns button:active { background:#17613f; }
+  .tr-result { display:none; margin-top:14px; background:#e8f5ee; border-radius:12px; padding:14px; }
+  .tr-result .zh { font-size:18px; color:#17613f; line-height:1.6; }
+  .tr-result .hint { font-size:13px; color:#5b6b7a; margin-top:4px; }
   footer { text-align: center; color: #8a97a3; font-size: 12px; padding: 24px; }
   @media (max-width: 560px) { .card { flex-wrap: wrap; } .dl { width: 100%; text-align: center; } }
 </style>
@@ -40,7 +58,98 @@
     <a class="dl" href="https://github.com/ALEX19830926/downloads/releases/download/english-app-v2.5/2026.apk">安卓手机平板主力下载</a>
     <a class="dl" href="https://wwapi.lanzoup.com/iYG2I4ksng3a">安卓手机平板高速下载（提取码 bxk7）</a>
   </div>
+
+  <h2>在线翻译朗读</h2>
+  <div class="tr-card">
+    <div class="tr-label">输入英文单词或句子</div>
+    <div class="tr-box" id="trBox">
+      <div class="tr-back" id="trBack"></div>
+      <textarea class="tr-input" id="trInput" placeholder="例如：How are you today?" spellcheck="false"></textarea>
+    </div>
+    <div class="tr-tip" id="trTip"></div>
+    <div class="tr-btns">
+      <button id="trBtn" type="button">翻译</button>
+      <button id="trSpeak" type="button">朗读</button>
+    </div>
+    <div class="tr-result" id="trResult"><div class="zh" id="trZh"></div><div class="hint">点朗读可听英文读音</div></div>
+  </div>
 </main>
 <footer>© Alex</footer>
+
+<script>
+(function(){
+  var input=document.getElementById('trInput'), back=document.getElementById('trBack'),
+      box=document.getElementById('trBox'), tip=document.getElementById('trTip'),
+      result=document.getElementById('trResult'), zh=document.getElementById('trZh');
+  var timer=null, fixes=[];
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function render(matches){
+    var text=input.value, html='', last=0;
+    (matches||[]).forEach(function(m){
+      if(m.offset<last) return;
+      html+=esc(text.slice(last,m.offset))+'<span class="bad">'+esc(text.slice(m.offset,m.offset+m.length))+'</span>';
+      last=m.offset+m.length;
+    });
+    html+=esc(text.slice(last));
+    back.innerHTML=html+'\n';
+    box.classList.toggle('err', !!(matches&&matches.length));
+    fixes=matches||[];
+    if(fixes.length){
+      tip.style.display='block'; tip.innerHTML='';
+      fixes.forEach(function(m,i){
+        var wrong=input.value.slice(m.offset,m.offset+m.length);
+        var span=document.createElement('span');
+        span.textContent=(i?'；':'')+wrong+' 拼写可能有误';
+        tip.appendChild(span);
+        if(m.replacements&&m.replacements.length){
+          var b=document.createElement('button'); b.type='button';
+          b.textContent='，是否想输入 '+m.replacements[0].value+'？点一下即可改正';
+          b.onclick=function(){
+            input.value=input.value.slice(0,m.offset)+m.replacements[0].value+input.value.slice(m.offset+m.length);
+            check(); input.focus();
+          };
+          tip.appendChild(b);
+        }
+      });
+    } else { tip.style.display='none'; tip.innerHTML=''; }
+  }
+  function check(){
+    render([]);
+    var text=input.value.trim();
+    if(!text) return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'text='+encodeURIComponent(input.value)+'&language=en-US'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var ms=(d.matches||[]).filter(function(m){return m.rule&&m.rule.issueType==='misspelling';});
+        render(ms);
+      }).catch(function(){});
+    },600);
+  }
+  input.addEventListener('input',check);
+  input.addEventListener('scroll',function(){back.scrollTop=input.scrollTop;});
+  document.getElementById('trBtn').onclick=function(){
+    var text=input.value.trim(); if(!text){zh.textContent='请先输入英文单词或句子';result.style.display='block';return;}
+    zh.textContent='翻译中…'; result.style.display='block';
+    fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|zh-CN')
+    .then(function(r){return r.json();})
+    .then(function(d){ zh.textContent=(d.responseData&&d.responseData.translatedText)||'翻译失败，请稍后再试'; })
+    .catch(function(){ zh.textContent='翻译失败，请检查网络后再试'; });
+  };
+  document.getElementById('trSpeak').onclick=function(){
+    var text=input.value.trim(); if(!text) return;
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85;
+      var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});
+      var f=vs.filter(function(v){return /female|zira|samantha|aria|jenny|google us english/i.test(v.name);})[0]||vs[0];
+      if(f) u.voice=f;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+})();
+</script>
 </body>
 </html>
