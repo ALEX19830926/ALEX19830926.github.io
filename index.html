@@ -59,6 +59,13 @@
       <button id="trBtn" type="button">翻译</button>
       <button id="trSpeak" type="button">朗读</button>
     </div>
+    <div class="tr-btns">
+      <button id="trCamera" type="button">拍照提取英文</button>
+      <button id="trAlbum" type="button">相册提取英文</button>
+    </div>
+    <input type="file" id="trFileCamera" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="trFileAlbum" accept="image/*" style="display:none">
+    <div class="tr-tip" id="trOcrTip" style="color:#5b6b7a"></div>
     <div class="tr-result" id="trResult"><div class="zh" id="trZh"></div><div class="hint">点朗读可听英文读音</div></div>
   </div>
   <h2>可下载文件</h2>
@@ -76,6 +83,7 @@
 </main>
 <footer>© Alex</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 (function(){
   var input=document.getElementById('trInput'), back=document.getElementById('trBack'),
@@ -153,6 +161,22 @@
       speechSynthesis.speak(u);
     }catch(e){}
   };
+
+  var ocrTip=document.getElementById('trOcrTip');
+  function ocrFile(file){
+    if(!file) return;
+    ocrTip.style.display='block'; ocrTip.textContent='正在识别图片里的英文，请稍等…';
+    if(typeof Tesseract==='undefined'){ ocrTip.textContent='识别组件加载失败，请检查网络后刷新再试'; return; }
+    Tesseract.recognize(file,'eng').then(function(r){
+      var text=(r.data.text||'').replace(/[^A-Za-z0-9 .,!?;:'"()\-\n]/g,' ').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+      if(text){ input.value=text; check(); ocrTip.textContent='已提取英文到输入框，可点翻译或朗读'; }
+      else ocrTip.textContent='没有识别到英文，请换一张更清晰的图片';
+    }).catch(function(){ ocrTip.textContent='识别失败，请换一张图片再试'; });
+  }
+  document.getElementById('trCamera').onclick=function(){document.getElementById('trFileCamera').click();};
+  document.getElementById('trAlbum').onclick=function(){document.getElementById('trFileAlbum').click();};
+  document.getElementById('trFileCamera').onchange=function(e){ocrFile(e.target.files[0]);e.target.value='';};
+  document.getElementById('trFileAlbum').onchange=function(e){ocrFile(e.target.files[0]);e.target.value='';};
   if(window.speechSynthesis) speechSynthesis.getVoices();
 })();
 </script>
