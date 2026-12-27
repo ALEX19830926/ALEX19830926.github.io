@@ -32,7 +32,7 @@
   .tr-tip { display:none; margin-top:8px; font-size:14px; color:#dc2828; }
   .tr-tip button { background:none; border:none; color:#dc2828; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; }
   .tr-btns { display:flex; gap:12px; margin-top:14px; }
-  .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px; border-radius:999px; font-size:16px; font-weight:600; cursor:pointer; }
+  .tr-btns button { flex:1; background:#1d7a4f; color:#fff; border:none; padding:13px 4px; border-radius:999px; font-size:16px; white-space:nowrap; font-weight:600; cursor:pointer; }
   .tr-btns button:active { background:#17613f; }
   .tr-result { display:none; margin-top:14px; background:#e8f5ee; border-radius:12px; padding:14px; }
   .tr-result .zh { font-size:18px; color:#17613f; line-height:1.6; }
@@ -58,10 +58,8 @@
     <div class="tr-btns">
       <button id="trBtn" type="button">翻译</button>
       <button id="trSpeak" type="button">朗读</button>
-    </div>
-    <div class="tr-btns">
-      <button id="trCamera" type="button">拍照提取英文</button>
-      <button id="trAlbum" type="button">相册提取英文</button>
+      <button id="trCamera" type="button">拍照</button>
+      <button id="trAlbum" type="button">相册</button>
     </div>
     <input type="file" id="trFileCamera" accept="image/*" capture="environment" style="display:none">
     <input type="file" id="trFileAlbum" accept="image/*" style="display:none">
